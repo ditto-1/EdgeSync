@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <script>
+      (function () {
+        try {
+          var own = Object.getOwnPropertyDescriptor(window, 'fetch');
+          var desc = own;
+          var cur = window;
+          while (!desc && cur) {
+            cur = Object.getPrototypeOf(cur);
+            if (cur) desc = Object.getOwnPropertyDescriptor(cur, 'fetch');
+          }
+          if (desc && desc.get && !desc.set && (!own || own.configurable)) {
+            var getter = desc.get;
+            var override;
+            var hasOverride = false;
+            Object.defineProperty(window, 'fetch', {
+              configurable: true,
+              enumerable: desc.enumerable !== false,
+              get: function () {
+                return hasOverride ? override : getter.call(window);
+              },
+              set: function (val) {
+                override = val;
+                hasOverride = true;
+              },
+            });
+          }
+        } catch (e) {}
+      })();
+    </script>
+    <title>EdgeSync India — Rural Hospital Patient Records</title>
+    <meta name="description" content="Offline-first patient-record system for rural hospitals with local server persistence and cloud synchronization." />
+    <meta property="og:title" content="EdgeSync India — Rural Hospital Patient Records" />
+    <meta property="og:description" content="Offline-first patient-record system for rural hospitals with local server persistence and cloud synchronization." />
+    <meta property="og:type" content="website" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@500;600;700&family=Public+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  </head>
+  <body class="bg-slate-50 text-slate-900 antialiased">
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>
+

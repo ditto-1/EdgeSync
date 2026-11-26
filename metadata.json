@@ -1,0 +1,8 @@
+{
+  "name": "Remix EdgeSync India",
+  "description": "Offline-first patient-record system for rural hospitals with local server persistence and cloud synchronization.",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}
