@@ -702,8 +702,8 @@ export function OverviewScreen({
       )}
 
       {/* Main Two-Column Grid */}
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 items-start">
-        <div className="lg:col-span-2 space-y-6">
+      <div className="w-full">
+        <div className="w-full min-w-0 space-y-6">
           {/* Summary Strip */}
           <section aria-label="Hospital summary">
             <div className="grid grid-cols-1 sm:grid-cols-3 bg-white border border-slate-200 rounded-xl divide-y sm:divide-y-0 sm:divide-x divide-slate-200">
@@ -1027,95 +1027,6 @@ export function OverviewScreen({
           )}
         </div>
 
-        {/* Right Side Panel: Connectivity & Role Access Notice */}
-        <div className="space-y-4">
-          <aside className="bg-white border border-slate-200 rounded-xl p-5 space-y-4">
-            <div className="flex items-center justify-between gap-2">
-              <h2 className="text-base font-semibold text-slate-900">Hospital connectivity</h2>
-              <button
-                type="button"
-                onClick={onOpenSyncCentre}
-                className="text-xs font-semibold text-teal-800 hover:text-teal-900 underline underline-offset-2 cursor-pointer"
-              >
-                Sync Centre
-              </button>
-            </div>
-
-            <dl className="divide-y divide-slate-200 text-sm">
-              <div className="py-3 flex items-center justify-between gap-3">
-                <dt className="text-slate-600 flex items-center gap-2">
-                  <Server className="w-4 h-4 text-slate-500 shrink-0" aria-hidden="true" />
-                  <span>Local server</span>
-                </dt>
-                <dd>
-                  {systemStatus.localServerReachable ? (
-                    <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-green-700">
-                      <CheckCircle2 className="w-3.5 h-3.5" aria-hidden="true" />
-                      Available
-                    </span>
-                  ) : (
-                    <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-red-700">
-                      <XCircle className="w-3.5 h-3.5" aria-hidden="true" />
-                      Unavailable
-                    </span>
-                  )}
-                </dd>
-              </div>
-
-              <div className="py-3 flex items-center justify-between gap-3">
-                <dt className="text-slate-600 flex items-center gap-2">
-                  <CloudOff className="w-4 h-4 text-slate-500 shrink-0" aria-hidden="true" />
-                  <span>Cloud connection</span>
-                </dt>
-                <dd>
-                  {systemStatus.cloudReachable ? (
-                    <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-green-700">
-                      <CheckCircle2 className="w-3.5 h-3.5" aria-hidden="true" />
-                      Connected
-                    </span>
-                  ) : (
-                    <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-amber-700">
-                      <CloudOff className="w-3.5 h-3.5" aria-hidden="true" />
-                      Unreachable
-                    </span>
-                  )}
-                </dd>
-              </div>
-
-              <div className="py-3 flex items-start justify-between gap-3">
-                <dt className="text-slate-600">Last successful sync</dt>
-                <dd className="text-right text-xs font-medium text-slate-900 tabular-nums">
-                  {formatTimestamp(overview?.status.lastSuccessfulSync ?? systemStatus.lastSuccessfulSync)}
-                </dd>
-              </div>
-
-              <div className="py-3 flex items-center justify-between gap-3">
-                <dt className="text-slate-600">Pending changes</dt>
-                <dd className="text-sm font-semibold text-slate-900 tabular-nums">
-                  {overview?.status.pendingCount ?? systemStatus.pendingCount}
-                </dd>
-              </div>
-            </dl>
-
-            <p className="text-xs text-slate-500 leading-relaxed pt-1">
-              All normal lookups and saves run directly on the hospital local server so care continues without interruption.
-            </p>
-          </aside>
-
-          {!isDoc && (
-            <aside className="bg-slate-100 border border-slate-200 rounded-xl p-4 text-xs text-slate-700 flex items-start gap-2.5">
-              <Lock className="w-4 h-4 text-slate-500 shrink-0 mt-0.5" aria-hidden="true" />
-              <div>
-                <p className="font-semibold text-slate-900">Clinical record isolation</p>
-                <p className="mt-1 leading-relaxed">
-                  {isAdmin
-                    ? 'Administrator role manages staff, approvals, custom fields, and sync routing without exposing patient clinical notes unless you also hold the Doctor role.'
-                    : 'Receptionist role manages patient registration, appointments, doctor assignment, and OPD tokens without access to diagnoses or prescriptions.'}
-                </p>
-              </div>
-            </aside>
-          )}
-        </div>
       </div>
     </div>
   );

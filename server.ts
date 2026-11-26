@@ -728,6 +728,21 @@ function requireLocalAvailable(_req: Request, res: Response, next: NextFunction)
   next();
 }
 
+const IDLE_LOCK_MS = 15 * 60 * 1000;
+
+const sessionActivity = new Map<string, number>();
+
+function sessionIsLocked(session: {
+  token: string;
+  createdAt: string;
+}): boolean {
+  const lastActivity =
+    sessionActivity.get(session.token) ??
+    new Date(session.createdAt).getTime();
+
+  return Date.now() - lastActivity >= IDLE_LOCK_MS;
+}
+
 function requireAuth(req: AuthenticatedRequest, res: Response, next: NextFunction): void {
   const token = getBearerToken(req);
   if (!token) {
@@ -748,6 +763,18 @@ function requireAuth(req: AuthenticatedRequest, res: Response, next: NextFunctio
     res.status(401).json({ error: 'Staff account unavailable or awaiting approval.' });
     return;
   }
+  
+  const isUnlockRequest =
+  req.path === '/api/local/auth/unlock';
+
+  if (!isUnlockRequest && sessionIsLocked(session)) {
+    res.status(423).json({
+      error: 'Session locked. Enter your password to continue.',
+      code: 'SESSION_LOCKED',
+    });
+    return;
+  }
+
   req.currentUser = user;
   req.sessionToken = token;
   next();
@@ -1227,6 +1254,35 @@ async function startServer(): Promise<void> {
       },
     });
   });
+
+  app.post(
+  '/api/local/auth/activity',
+  requireLocalAvailable,
+  requireAuth,
+  (req: AuthenticatedRequest, res) => {
+    sessionActivity.set(req.sessionToken!, Date.now());
+    res.json({ ok: true });
+  }
+);
+
+app.post(
+  '/api/local/auth/unlock',
+  requireLocalAvailable,
+  requireAuth,
+  (req: AuthenticatedRequest, res) => {
+    const password = String(req.body?.password ?? '');
+
+    if (!verifyPassword(password, req.currentUser!.passwordHash)) {
+      res.status(401).json({
+        error: 'Incorrect password.',
+      });
+      return;
+    }
+
+    sessionActivity.set(req.sessionToken!, Date.now());
+    res.json({ ok: true });
+  }
+);
 
   app.get('/api/local/auth/session', requireLocalAvailable, requireAuth, (req: AuthenticatedRequest, res) => {
     res.json({

@@ -483,7 +483,7 @@ export function AuthView({ systemStatus, onRefreshStatus, onLoginSuccess }: Auth
     mode === 'reset' ? 'login' : mode;
 
   return (
-    <div className="relative min-h-screen w-full flex flex-col items-center justify-center px-4 py-12 overflow-x-hidden bg-[#0F1E36]">
+    <div className="relative min-h-screen w-full flex flex-col items-center justify-center px-4 py-4 overflow-x-hidden bg-[#0F1E36]">
       {/* Full-Bleed Architectural Hospital Backdrop */}
       {!backdropError ? (
         <img
@@ -531,45 +531,19 @@ export function AuthView({ systemStatus, onRefreshStatus, onLoginSuccess }: Auth
       {/* Centered Rectangular Portal */}
       <main
         className={`relative z-10 w-full transition-[max-width] duration-200 ${
-          mode === 'register_hospital' ? 'max-w-[520px]' : 'max-w-[460px]'
+          mode === 'register_hospital' ? 'max-w-[480px]' : 'max-w-[420px]'
         }`}
       >
         <section
           aria-label="EdgeSync India portal"
-          className="bg-[#F8FAFC] rounded-[24px] shadow-2xl border border-white/80 p-7 sm:p-9 animate-portal-card"
-        >
-          {/* Brand Mark + Portal Header */}
-          <div className="mb-5">
-            <div className="w-10 h-10 rounded-xl bg-[#0F1E36] text-white flex items-center justify-center font-bold text-sm tracking-tight mb-4">
-              ES
-            </div>
-            <p className="text-[11px] font-semibold tracking-[0.1em] uppercase text-teal-800">
-              Offline-First Patient Records
-            </p>
-            <h1 className="mt-1 text-2xl sm:text-[26px] font-bold text-slate-900 tracking-tight leading-snug">
-              {mode === 'login'
-                ? 'EdgeSync India'
-                : mode === 'signup'
-                  ? 'Join your hospital'
-                  : mode === 'register_hospital'
-                    ? onboardingResult
-                      ? 'Hospital registered'
-                      : 'Register hospital'
-                    : 'Reset password'}
+          className="bg-[#F8FAFC] rounded-[24px] shadow-2xl border border-white/80 p-5 sm:p-6 animate-portal-card"
+        > 
+          <div className="mb-5 text-center">
+            <h1 className="text-3xl font-bold tracking-tight leading-tight">
+              <span className="text-slate-900">Edge</span>
+              <span className="text-teal-600">Sync</span>
             </h1>
-            <p className="mt-1 text-sm text-slate-600 leading-relaxed">
-              {mode === 'login'
-                ? 'Sign in through your hospital local server to continue.'
-                : mode === 'signup'
-                  ? 'Use your administrator invitation code to activate staff access.'
-                  : mode === 'register_hospital'
-                    ? onboardingResult
-                      ? 'Share these generated invitation codes with your hospital staff.'
-                      : 'Enroll a hospital or PHC to receive your site ID and invite codes.'
-                    : 'Verify your work email with cloud connectivity to update your password.'}
-            </p>
           </div>
-
           {/* Segmented Switcher: Sign In / Staff Sign Up / Register Hospital */}
           <div
             role="tablist"

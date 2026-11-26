@@ -220,7 +220,7 @@ export interface EdgeSyncDataService {
 }
 
 async function requestJson<T>(url: string, options: RequestInit = {}): Promise<T> {
-  const token = localStorage.getItem(TOKEN_STORAGE_KEY);
+  const token = sessionStorage.getItem(TOKEN_STORAGE_KEY);
   const headers = new Headers(options.headers ?? {});
   if (!headers.has('Content-Type') && options.body) {
     headers.set('Content-Type', 'application/json');
@@ -272,11 +272,11 @@ async function requestJson<T>(url: string, options: RequestInit = {}): Promise<T
 
 class HttpLocalEdgeSyncService implements EdgeSyncDataService {
   getStoredToken(): string | null {
-    return localStorage.getItem(TOKEN_STORAGE_KEY);
+    return sessionStorage.getItem(TOKEN_STORAGE_KEY);
   }
 
   clearStoredToken(): void {
-    localStorage.removeItem(TOKEN_STORAGE_KEY);
+    sessionStorage.removeItem(TOKEN_STORAGE_KEY);
   }
 
   async checkConnectivity(): Promise<SystemStatus> {
@@ -363,7 +363,7 @@ class HttpLocalEdgeSyncService implements EdgeSyncDataService {
       method: 'POST',
       body: JSON.stringify({ identifier, password, siteId }),
     });
-    localStorage.setItem(TOKEN_STORAGE_KEY, res.token);
+    sessionStorage.setItem(TOKEN_STORAGE_KEY, res.token);
     return res;
   }
 

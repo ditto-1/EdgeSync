@@ -1,4 +1,8 @@
 import { useCallback, useEffect, useState } from 'react';
+import { SessionLock } from './components/SessionLock.tsx'
+import { AnimatePresence } from 'motion/react';
+import { StartupSplash } from './components/StartupSplash.tsx';
+
 import {
   Bell,
   CheckCircle2,
@@ -42,6 +46,10 @@ const INITIAL_STATUS: SystemStatus = {
 };
 
 export default function App() {
+  const [showStartupSplash, setShowStartupSplash] = useState(true);
+  const finishStartupSplash = useCallback(() => {
+    setShowStartupSplash(false);
+  }, []);
   const [initializing, setInitializing] = useState(true);
   const [currentUser, setCurrentUser] = useState<StaffUser | null>(null);
   const [hospitalInfo, setHospitalInfo] = useState({
@@ -124,13 +132,24 @@ export default function App() {
     setMobileMenuOpen(false);
   }
 
-  if (initializing) {
+  if (showStartupSplash || initializing) {
     return (
-      <div className="min-h-screen bg-slate-50 flex items-center justify-center p-6">
-        <div className="text-sm font-medium text-slate-600">
-          Connecting to hospital local server…
-        </div>
-      </div>
+      <AnimatePresence>
+        {showStartupSplash ? (
+          <StartupSplash
+            key="startup"
+            onComplete={finishStartupSplash}
+          />
+        ) : (
+          <div
+            key="connecting"
+            role="status"
+            className="fixed inset-0 flex items-center justify-center bg-[#0F1E36] text-sm text-slate-200"
+          >
+            Connecting to hospital local server…
+          </div>
+        )}
+      </AnimatePresence>
     );
   }
 
@@ -192,6 +211,7 @@ export default function App() {
 
   return (
     <div className="min-h-screen bg-slate-50 text-slate-900 flex">
+      <SessionLock/>
       {/* Mobile Sidebar Backdrop */}
       {mobileMenuOpen && (
         <div
