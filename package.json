@@ -1,8 +1,12 @@
 {
-  "name": "react-example",
+  "name": "edgesync-india",
+  "productName": "EdgeSync India",
   "private": true,
-  "version": "0.0.0",
+  "version": "1.1.1",
+  "description": "Offline-first hospital records with cloud synchronization",
+  "author": "EdgeSync India Team",
   "type": "module",
+  "main": "electron/main.cjs",
   "scripts": {
     "dev": "tsx server.ts",
     "dev:cloud": "tsx cloudServer.ts",
@@ -10,10 +14,11 @@
     "start:cloud": "node cloudServer.ts",
     "build": "vite build",
     "preview": "vite preview",
-    "clean": "rm -rf dist server.js",
+    "clean": "node -e \"const fs=require('node:fs'); for(const p of ['dist','desktop-server']) fs.rmSync(p,{recursive:true,force:true})\"",
     "lint": "tsc --noEmit",
     "build:desktop-server": "esbuild server.ts --bundle --platform=node --format=esm --packages=external --outfile=desktop-server/server.mjs",
-    "desktop": "npm run build && npm run build:desktop-server && electron electron/main.cjs"
+    "desktop": "npm run build && npm run build:desktop-server && electron .",
+    "dist:win": "npm run build && npm run build:desktop-server && electron-builder --win nsis --x64 --publish never"
   },
   "dependencies": {
     "@google/genai": "^2.4.0",
@@ -36,9 +41,48 @@
     "@types/react-dom": "^19.3.0",
     "autoprefixer": "^10.4.21",
     "electron": "^45.5.0",
+    "electron-builder": "^26.18.0",
     "esbuild": "^0.28.2",
     "tailwindcss": "^4.3.3",
     "tsx": "^4.21.0",
     "typescript": "^7.0.2"
+  },
+  "build": {
+    "appId": "in.edgesync.hospital",
+    "productName": "EdgeSync India",
+    "asar": false,
+    "directories": {
+      "output": "release"
+    },
+    "files": [
+      "electron/**/*",
+      "desktop-server/**/*",
+      "dist/**/*",
+      "package.json",
+      "!**/.env",
+      "!**/.env.*",
+      "!**/.data/**",
+      "!**/.data-backup-*/**"
+    ],
+    "win": {
+      "target": [
+        {
+          "target": "nsis",
+          "arch": [
+            "x64"
+          ]
+        }
+      ],
+      "artifactName": "EdgeSync-India-Setup-${version}.${ext}",
+      "icon": "build/favicon.ico"
+    },
+    "nsis": {
+      "oneClick": false,
+      "perMachine": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "deleteAppDataOnUninstall": false
+    }
   }
 }

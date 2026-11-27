@@ -3,7 +3,6 @@ import crypto from 'node:crypto';
 import path from 'node:path';
 import express from 'express';
 import type { NextFunction, Request, Response } from 'express';
-import { createServer as createViteServer } from 'vite';
 import {
   closeLocalSqlite,
   getActiveSqlitePath,
@@ -3461,6 +3460,7 @@ app.post(
   });
 
   if (process.env.NODE_ENV !== 'production') {
+    const {createServer: createViteServer} = await import('vite');
     let viteMiddleware: express.RequestHandler | null = null;
     const viteReady = createViteServer({
       server: { middlewareMode: true },
@@ -3487,7 +3487,9 @@ app.post(
         .catch(next);
     });
   } else {
-    const distPath = path.resolve(process.cwd(), 'dist');
+    const distPath = process.env.EDGESYNC_DIST_PATH
+      ? path.resolve(process.env.EDGESYNC_DIST_PATH)
+      : path.resolve(process.cwd(), 'dist');
     app.use(express.static(distPath));
     app.get('*', (_req, res) => {
       res.sendFile(path.join(distPath, 'index.html'));

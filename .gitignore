@@ -31,4 +31,7 @@ Thumbs.db
 .data-backup-*/
 desktop-server/
 release/
+release-test/
 cleanup-test-patients.mjs
+
+build-tools/
