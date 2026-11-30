@@ -1372,3 +1372,48 @@ export async function resetCloudDatabaseInPg(seed: CloudSeedData): Promise<void>
     client.release();
   }
 }
+
+
+/** Read-only central reporting. No clinical fields or credentials are returned. */
+export async function getCentralDashboard(siteId?: string) {
+  const db = getPool();
+  const sites = await db.query(`
+    WITH site_keys AS (
+      SELECT site_id FROM hospitals UNION SELECT site_id FROM patients
+      UNION SELECT site_id FROM visits
+    ), patient_counts AS (
+      SELECT site_id, COUNT(*)::int AS patient_count FROM patients GROUP BY site_id
+    ), visit_counts AS (
+      SELECT site_id, COUNT(*)::int AS visit_count FROM visits GROUP BY site_id
+    )
+    SELECT k.site_id, COALESCE(h.hospital_name, k.site_id) AS hospital_name,
+      COALESCE(p.patient_count, 0)::int AS patient_count,
+      COALESCE(v.visit_count, 0)::int AS visit_count
+    FROM site_keys k LEFT JOIN hospitals h USING (site_id)
+    LEFT JOIN patient_counts p USING (site_id)
+    LEFT JOIN visit_counts v USING (site_id)
+    ORDER BY hospital_name, k.site_id
+  `);
+  if (siteId && !sites.rows.some(row => row.site_id === siteId)) return null;
+  const activity = await db.query(`
+    SELECT kind, record_id, site_id, record_date FROM (
+      SELECT 'registration'::text AS kind, id AS record_id, site_id,
+        created_at AS record_date FROM patients WHERE ($1::text IS NULL OR site_id = $1)
+      UNION ALL
+      SELECT 'consultation'::text AS kind, id AS record_id, site_id,
+        recorded_at AS record_date FROM visits WHERE ($1::text IS NULL OR site_id = $1)
+    ) events ORDER BY record_date DESC, kind, record_id LIMIT 30
+  `, [siteId || null]);
+  const selected = siteId ? sites.rows.filter(row => row.site_id === siteId) : sites.rows;
+  return {
+    sites: sites.rows,
+    selectedSiteId: siteId || null,
+    totals: {
+      patients: selected.reduce((n, row) => n + row.patient_count, 0),
+      consultations: selected.reduce((n, row) => n + row.visit_count, 0),
+      sites: selected.length,
+    },
+    activity: activity.rows,
+    refreshedAt: new Date().toISOString(),
+  };
+}

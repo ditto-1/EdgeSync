@@ -1,4 +1,5 @@
 import 'dotenv/config';
+import { installCentralDashboard } from './server/centralDashboard.ts';
 import crypto from 'node:crypto';
 import path from 'node:path';
 import express from 'express';
@@ -78,6 +79,7 @@ async function startCloudServer(): Promise<void> {
 
   const app = express();
   app.use(express.json({ limit: '2mb' }));
+  installCentralDashboard(app);
 
   app.get('/health', async (_req, res) => {
     try {
